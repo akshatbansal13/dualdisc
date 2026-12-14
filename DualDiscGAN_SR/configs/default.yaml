@@ -1,0 +1,127 @@
+
+seed: 0                       # global random seed
+scale: 4
+
+paths:
+  data_root: ./data          
+  cache_root: ./data/_npy     # .npy copies of the training images (faster cropping)
+  runs_root: ./runs           # checkpoints and logs
+  div2k_train_hr: DIV2K/DIV2K_train_HR
+  div2k_train_lr: DIV2K/DIV2K_train_LR_bicubic/X4
+  div2k_valid_hr: DIV2K/DIV2K_valid_HR
+  div2k_valid_lr: DIV2K/DIV2K_valid_LR_bicubic/X4
+  bsd100_hr: benchmark/BSD100/HR          # test set only, never used for tuning
+  bsd100_lr: benchmark/BSD100/LR_bicubic/X4
+  urban100_hr: benchmark/Urban100/HR      # test set only
+  urban100_lr: benchmark/Urban100/LR_bicubic/X4
+
+data:
+  hr_crop: 128
+  lr_crop: 32
+  augment: true               # random flips and 90-degree rotation
+  effective_batch: 16
+  microbatch: 16              # must divide effective_batch
+  num_workers: 4
+  use_npy_cache: true
+  pilot_num_images: 200       # pilot uses the first 200 DIV2K train images
+
+generator:                    # ESRGAN-style RRDBNet
+  in_nc: 3
+  out_nc: 3
+  nf: 64
+  nb: 23
+  gc: 32
+  res_scale: 0.2
+  lrelu_slope: 0.2
+  init_checkpoint: ./pretrained/init/RRDB_PSNR_x4.pth   # pretrained starting weights
+  init_sha256: f372b59f22929e1bc83fa58d78215c96f976de3b2eaeee736da1b348913da6cc
+  init_input_order: RGB       # checked on DIV2K val, see pretrained/INIT_RECORD.json
+  external_esrgan: ./pretrained/external/RRDB_ESRGAN_x4.pth   # only used as an extra comparison row
+
+disc_spatial:                 # D_s: PatchGAN on RGB crops
+  channels: [64, 128, 256, 512]
+  kernel: 4
+  stride: 2
+  logit_kernel: 3
+  spectral_norm: true
+  lrelu_slope: 0.2
+
+disc_spectral:                # D_f: CNN on the image spectrum
+  channels: [64, 128, 256, 256, 512]   # 5 conv layers
+  kernel: 3
+  stride: 2
+  spectral_norm: true
+  lrelu_slope: 0.2
+
+spectral_map:
+  eps_mag: 1.0e-12
+  sigma_floor: 1.0e-6
+  stats_num_crops: 2000       # crops used to compute mu / sigma
+  stats_seed: 12345
+  stats_file: ./configs/spectral_stats.json   # saved mu / sigma
+
+loss:
+  w_l1: 0.01
+  w_vgg: 1.0
+  vgg_layer: conv5_4          # before ReLU
+  lambda_s: 0.005             # D_s weight
+  lambda_f: 0.005             # D_f weight (dual arm), tuned in the pilot
+  lambda_fft: 0.1             # spectral loss weight (spectral_loss arm), tuned in the pilot
+  spectral_ramp_iters: 2000   # spectral weight ramps up over the first 2,000 Stage-2 iterations
+  gan_type: hinge
+
+optim:
+  betas: [0.9, 0.999]
+  lr_g: 1.0e-4
+  lr_ds: 1.0e-4
+  lr_df: 5.0e-5
+  grad_clip_g: 10.0
+  amp: true                   # mixed precision on GPU (the FFT always runs in fp32)
+  amp_cpu: false              # tests only: mixed precision on CPU
+  ema: false
+
+train:
+  stage1_iters: 30000         # main run length, Stage 1
+  stage2_iters: 20000         # main run length, Stage 2
+  lr_milestones_frac: [0.5, 0.75]   # Stage 2: halve the learning rates at 50% and 75%
+  lr_gamma: 0.5
+  ckpt_every: 1000
+  val_every: 2000             # validate on DIV2K val (0 = off)
+  val_limit: null             # null = all 100 images
+  log_every: 100
+
+pilot:                        # pilot settings; must match run_protection/approved_settings.py
+  num_images: 200             # first 200 DIV2K train images
+  stage1_iters: 2000
+  stage2_iters: 4000
+  lambda_f_grid: [0.002, 0.005, 0.02]
+  lambda_fft_grid: [0.01, 0.1, 1.0]
+  widen:                      # extra values to try if the best lambda is at the edge of the grid
+    lambda_f: {below: [0.001, 0.0005], above: [0.05, 0.1]}
+    lambda_fft: {below: [0.001, 0.0001], above: [10.0, 100.0]}
+  max_extra_runs_per_arm: 2
+  lpips_margin: 0.005         # a run qualifies if its LPIPS <= baseline LPIPS + 0.005
+  collapse:                   # D_f collapse = all three below, plus worse validation at the end
+    window_iters: 1000        # look at the last 1,000 iterations
+    max_df_loss: 0.05         # mean D_f loss below this
+    min_logit_gap: 4.0        # mean real logit - mean fake logit above this
+  recovery_lr_df: 2.5e-5      # D_f learning rate for a rerun after a collapse
+  smoke:                      # short GPU test run
+    stage1_iters: 10
+    stage2_iters: 10
+    arm: dual
+    val_limit: 5
+
+budget:
+  final_t4_gpu_hours: 20      # planned GPU hours for the main runs
+
+eval:
+  shave: 4
+  lpips_net: alex
+  fp32: true
+
+rse:
+  num_bins: 64
+  r_max: 0.5
+  hf_start_bin: 16            # high-frequency band starts at 0.125 cycles/pixel
+  log_eps: 1.0e-10

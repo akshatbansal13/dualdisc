@@ -1,0 +1,76 @@
+{
+  "method": "rrdb",
+  "ckpt": "pretrained/init/RRDB_PSNR_x4.pth",
+  "input_order": "RGB",
+  "dataset": "div2k_valid",
+  "summary": {
+    "psnr_y": {
+      "mean": 30.92451096540924,
+      "std": 4.904574029039537
+    },
+    "ssim_y": {
+      "mean": 0.8485922047530068,
+      "std": 0.09003822730723797
+    },
+    "lpips": {
+      "mean": 0.25310079179704187,
+      "std": 0.11871683112497042
+    },
+    "rse": {
+      "mean": 1.4309528850199025,
+      "std": 0.6518317144833237
+    },
+    "rse_hf": {
+      "mean": 1.9015095384147016,
+      "std": 0.8671905324873127
+    },
+    "rse_bias_hf": {
+      "mean": -1.901374819573796,
+      "std": 0.8673508352476297
+    },
+    "num_images": 100,
+    "num_expected": 100,
+    "failed_this_attempt": [],
+    "missing": [],
+    "complete": true
+  },
+  "ckpt_sha256": "f372b59f22929e1bc83fa58d78215c96f976de3b2eaeee736da1b348913da6cc",
+  "dataset_manifest_sha256": "d2e7faae5aef36f5b0c5cda6f01ed924756a4d897ea7e9f18437f188338707f9",
+  "per_image_csv_sha256": "2b8d4e64eeb9151aec5ccf1b3afb97882234789f2794848ed85ab105ee302364",
+  "env": {
+    "time_utc": "2026-12-03T21:06:24.543335+00:00",
+    "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "cpu_count": 4,
+    "torch": "2.6.0+cu124",
+    "cuda_available": false,
+    "cuda_version": "12.4",
+    "cudnn": 90100,
+    "gpus": [],
+    "argv": [
+      "evaluate.py",
+      "--method",
+      "rrdb",
+      "--ckpt",
+      "pretrained/init/RRDB_PSNR_x4.pth",
+      "--input-order",
+      "RGB",
+      "--dataset",
+      "div2k_valid",
+      "--save-images",
+      "--out",
+      "results/phase2/audit/init_RGB",
+      "--resume"
+    ],
+    "torchvision": "0.21.0+cu124",
+    "numpy": "2.2.6",
+    "PIL": "11.2.1",
+    "cv2": "4.11.0",
+    "skimage": "0.25.2",
+    "scipy": "1.15.3",
+    "lpips": "?",
+    "yaml": "6.0.2",
+    "git_commit": "bf56b5d67ce74fb2d54900eea9e74009806ccd67"
+  }
+}

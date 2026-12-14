@@ -1,0 +1,173 @@
+{
+ "identity": {
+  "init_run": "results/phase2/audit/init_RGB",
+  "init_per_image_csv_sha256": "2b8d4e64eeb9151aec5ccf1b3afb97882234789f2794848ed85ab105ee302364",
+  "init_ckpt_sha256": "f372b59f22929e1bc83fa58d78215c96f976de3b2eaeee736da1b348913da6cc",
+  "bicubic_run": "results/phase2/audit/bicubic",
+  "bicubic_per_image_csv_sha256": "6dd08cce7b495d63a6f91307469207b905e1a54ceb916d4f80158cbd7940fa14",
+  "crop": 128,
+  "limit": null,
+  "thresholds": {
+   "max_abs_mean_diff": 2.0,
+   "min_chroma_ratio": 0.9
+  },
+  "config_sha256": "bb3f0e1535483ce0bb0dd84036040fd254974bffcfca42f3c7938a682cb2d12a"
+ },
+ "config": {
+  "seed": 0,
+  "scale": 4,
+  "paths": {
+   "data_root": "./data",
+   "cache_root": "./data/_npy",
+   "runs_root": "./runs",
+   "div2k_train_hr": "DIV2K/DIV2K_train_HR",
+   "div2k_train_lr": "DIV2K/DIV2K_train_LR_bicubic/X4",
+   "div2k_valid_hr": "DIV2K/DIV2K_valid_HR",
+   "div2k_valid_lr": "DIV2K/DIV2K_valid_LR_bicubic/X4",
+   "bsd100_hr": "benchmark/BSD100/HR",
+   "bsd100_lr": "benchmark/BSD100/LR_bicubic/X4",
+   "urban100_hr": "benchmark/Urban100/HR",
+   "urban100_lr": "benchmark/Urban100/LR_bicubic/X4"
+  },
+  "data": {
+   "hr_crop": 128,
+   "lr_crop": 32,
+   "augment": true,
+   "effective_batch": 16,
+   "microbatch": 16,
+   "num_workers": 4,
+   "use_npy_cache": true,
+   "pilot_num_images": 200
+  },
+  "generator": {
+   "in_nc": 3,
+   "out_nc": 3,
+   "nf": 64,
+   "nb": 23,
+   "gc": 32,
+   "res_scale": 0.2,
+   "lrelu_slope": 0.2,
+   "init_checkpoint": "./pretrained/init/RRDB_PSNR_x4.pth",
+   "init_sha256": "f372b59f22929e1bc83fa58d78215c96f976de3b2eaeee736da1b348913da6cc",
+   "init_input_order": "RGB",
+   "external_esrgan": "./pretrained/external/RRDB_ESRGAN_x4.pth"
+  },
+  "disc_spatial": {
+   "channels": [
+    64,
+    128,
+    256,
+    512
+   ],
+   "kernel": 4,
+   "stride": 2,
+   "logit_kernel": 3,
+   "spectral_norm": true,
+   "lrelu_slope": 0.2
+  },
+  "disc_spectral": {
+   "channels": [
+    64,
+    128,
+    256,
+    256,
+    512
+   ],
+   "kernel": 3,
+   "stride": 2,
+   "spectral_norm": true,
+   "lrelu_slope": 0.2
+  },
+  "spectral_map": {
+   "eps_mag": 1e-12,
+   "sigma_floor": 1e-06,
+   "stats_num_crops": 2000,
+   "stats_seed": 12345,
+   "stats_file": "./configs/spectral_stats.json"
+  },
+  "loss": {
+   "w_l1": 0.01,
+   "w_vgg": 1.0,
+   "vgg_layer": "conv5_4",
+   "lambda_s": 0.005,
+   "lambda_f": 0.005,
+   "lambda_fft": 0.1,
+   "spectral_ramp_iters": 2000,
+   "gan_type": "hinge"
+  },
+  "optim": {
+   "betas": [
+    0.9,
+    0.999
+   ],
+   "lr_g": 0.0001,
+   "lr_ds": 0.0001,
+   "lr_df": 5e-05,
+   "grad_clip_g": 10.0,
+   "amp": true,
+   "amp_cpu": false,
+   "ema": false
+  },
+  "train": {
+   "stage1_iters": 30000,
+   "stage2_iters": 20000,
+   "lr_milestones_frac": [
+    0.5,
+    0.75
+   ],
+   "lr_gamma": 0.5,
+   "ckpt_every": 1000,
+   "val_every": 2000,
+   "val_limit": null,
+   "log_every": 100,
+   "fallback_l1_iters": 30000
+  },
+  "eval": {
+   "shave": 4,
+   "lpips_net": "alex",
+   "fp32": true
+  },
+  "rse": {
+   "num_bins": 64,
+   "r_max": 0.5,
+   "hf_start_bin": 16,
+   "log_eps": 1e-10
+  }
+ },
+ "starts": [
+  {
+   "time_utc": "2026-12-03T21:14:02.607328+00:00",
+   "command": "/usr/local/bin/python scripts/audit_init_full.py --resume",
+   "cwd": "/home/user/DualDiscGAN_SR",
+   "git": {
+    "commit": "bf56b5d67ce74fb2d54900eea9e74009806ccd67",
+    "tracked_files_modified": false
+   },
+   "env": {
+    "time_utc": "2026-12-03T21:14:02.611823+00:00",
+    "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "cpu_count": 4,
+    "torch": "2.6.0+cu124",
+    "cuda_available": false,
+    "cuda_version": "12.4",
+    "cudnn": 90100,
+    "gpus": [],
+    "argv": [
+     "scripts/audit_init_full.py",
+     "--resume"
+    ],
+    "torchvision": "0.21.0+cu124",
+    "numpy": "2.2.6",
+    "PIL": "11.2.1",
+    "cv2": "4.11.0",
+    "skimage": "0.25.2",
+    "scipy": "1.15.3",
+    "lpips": "?",
+    "yaml": "6.0.2",
+    "git_commit": "bf56b5d67ce74fb2d54900eea9e74009806ccd67"
+   }
+  }
+ ]
+}

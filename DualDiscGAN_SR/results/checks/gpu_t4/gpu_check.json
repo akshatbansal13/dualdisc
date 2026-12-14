@@ -1,0 +1,143 @@
+{
+  "device": "cuda",
+  "valid_gpu_result": true,
+  "gpu": "Tesla T4",
+  "microbatch": 16,
+  "effective_batch": 16,
+  "steps": 200,
+  "complete": true,
+  "env": {
+    "time_utc": "2026-12-03T18:14:00.999083+00:00",
+    "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "cpu_count": 2,
+    "torch": "2.6.0+cu124",
+    "cuda_available": true,
+    "cuda_version": "12.4",
+    "cudnn": 90100,
+    "gpus": [
+      "Tesla T4"
+    ],
+    "argv": [
+      "scripts/gpu_check.py",
+      "--microbatch",
+      "16",
+      "--steps",
+      "200"
+    ],
+    "torchvision": "0.21.0+cu124",
+    "numpy": "2.2.6",
+    "PIL": "11.2.1",
+    "cv2": "4.11.0",
+    "skimage": "0.25.2",
+    "scipy": "1.15.3",
+    "lpips": "?",
+    "yaml": "6.0.2",
+    "git_commit": null
+  },
+  "checks": {
+    "fft_fp32_under_autocast": {
+      "dtype_under_autocast": "torch.float32",
+      "max_abs_diff_vs_fp32": 0.0,
+      "ok": true,
+      "seconds": 0.2886655330657959
+    },
+    "grad_flow_cuda_amp": {
+      "df_grad_abs_sum": 1.783260703086853,
+      "lspec_grad_abs_sum": 6.292458534240723,
+      "finite": true,
+      "ok": true,
+      "seconds": 2.398726463317871
+    },
+    "fp16_200_steps_baseline": {
+      "nonfinite_steps": [],
+      "num_nonfinite_steps": 0,
+      "skipped_g_steps": 1,
+      "max_skipped_allowed": 20,
+      "params_finite": true,
+      "sec_per_iter": 0.4409636747837067,
+      "peak_allocated_GB": 2.661753856,
+      "final_scale_g": 32768.0,
+      "init_loaded": true,
+      "final_losses": {
+        "d_s/loss": 0.03455638885498047,
+        "d_s/real_logit": 1.8281712532043457,
+        "d_s/fake_logit": -1.8311724662780762,
+        "g/l1_raw": 0.30005741119384766,
+        "g/l1_w": 0.003000573953613639,
+        "g/vgg_raw": 0.4654673635959625,
+        "g/vgg_w": 0.4654673635959625,
+        "g/adv_s_raw": 2.116140127182007,
+        "g/adv_s_w": 0.010580700822174549,
+        "g/total": 0.47904863953590393,
+        "g/step_skipped": 0.0,
+        "g/grad_norm_preclip": 4.27653694152832
+      },
+      "ok": true,
+      "seconds": 88.62904191017151
+    },
+    "fp16_200_steps_spectral_loss": {
+      "nonfinite_steps": [],
+      "num_nonfinite_steps": 0,
+      "skipped_g_steps": 2,
+      "max_skipped_allowed": 20,
+      "params_finite": true,
+      "sec_per_iter": 0.45133362531661986,
+      "peak_allocated_GB": 2.661753856,
+      "final_scale_g": 16384.0,
+      "init_loaded": true,
+      "final_losses": {
+        "d_s/loss": 0.1997464895248413,
+        "d_s/real_logit": 1.653703212738037,
+        "d_s/fake_logit": -0.9313842058181763,
+        "g/l1_raw": 0.3126070499420166,
+        "g/l1_w": 0.0031260703690350056,
+        "g/vgg_raw": 0.4836867153644562,
+        "g/vgg_w": 0.4836867153644562,
+        "g/adv_s_raw": 1.3700413703918457,
+        "g/adv_s_w": 0.006850206758826971,
+        "g/spec_raw": 1.1519293785095215,
+        "g/spec_w": 0.011461697518825531,
+        "g/total": 0.5051246881484985,
+        "g/step_skipped": 0.0,
+        "g/grad_norm_preclip": 6.648771286010742
+      },
+      "ok": true,
+      "seconds": 90.84868288040161
+    },
+    "fp16_200_steps_dual": {
+      "nonfinite_steps": [],
+      "num_nonfinite_steps": 0,
+      "skipped_g_steps": 1,
+      "max_skipped_allowed": 20,
+      "params_finite": true,
+      "sec_per_iter": 0.4755357348918915,
+      "peak_allocated_GB": 2.700235264,
+      "final_scale_g": 32768.0,
+      "init_loaded": true,
+      "final_losses": {
+        "d_s/loss": 0.09208780527114868,
+        "d_s/real_logit": 2.739276885986328,
+        "d_s/fake_logit": -1.2534160614013672,
+        "d_f/loss": 0.0,
+        "d_f/real_logit": 1.04937744140625,
+        "d_f/fake_logit": -1.79888916015625,
+        "g/l1_raw": 0.3022953271865845,
+        "g/l1_w": 0.0030229531694203615,
+        "g/vgg_raw": 0.4823445975780487,
+        "g/vgg_w": 0.4823445975780487,
+        "g/adv_s_raw": 1.3605866432189941,
+        "g/adv_s_w": 0.006802933290600777,
+        "g/adv_f_raw": 1.81884765625,
+        "g/adv_f_w": 0.0009048767387866974,
+        "g/total": 0.4930753707885742,
+        "g/step_skipped": 0.0,
+        "g/grad_norm_preclip": 9.357540130615234
+      },
+      "ok": true,
+      "seconds": 95.60596346855164
+    }
+  },
+  "all_ok": true
+}
